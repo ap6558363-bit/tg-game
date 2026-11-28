@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="sah">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Көмүс Дракон 🐉</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 60%, #020617 100%);
+            --card-bg: rgba(15, 23, 42, 0.72);
+            --card-border: rgba(255, 255, 255, 0.14);
+            --accent-gold: #fbbf24;
+            --accent-orange: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.8s ease;
+            position: relative;
+        }
+
+        /* Декоративные слои для богатых локаций */
+        #scenery-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .aurora-glow {
+            position: absolute;
+            top: -20%;
+            left: -20%;
+            width: 140%;
+            height: 65%;
+            background: radial-gradient(ellipse at 30% 40%, rgba(16, 185, 129, 0.35), transparent 60%),
+                        radial-gradient(ellipse at 70% 30%, rgba(139, 92, 246, 0.35), transparent 60%);
+            filter: blur(35px);
+            animation: auroraMove 9s ease-in-out infinite alternate;
+            display: none;
+        }
+
+        @keyframes auroraMove {
+            0% { transform: translateX(-5%) scale(1); }
+            100% { transform: translateX(5%) scale(1.08); }
+        }
+
+        .landscape-silhouettes {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 32vh;
+            opacity: 0.45;
+            transition: opacity 0.6s ease;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 2;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 14px 16px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 10px 14px;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--accent-gold);
+        }
+
+        .stats-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 9px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Карточка персонажа */
+        .hero-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 18px 16px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .speech-bubble {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            display: inline-block;
+            color: #f1f5f9;
+        }
+
+        .dragon-stage-wrap {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            margin: 4px auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dragon-aura {
+            position: absolute;
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.35) 0%, transparent 70%);
+            animation: pulseAura 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseAura {
+            0%, 100% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+
+        .dragon-img {
+            position: relative;
+            z-index: 2;
+            max-width: 155px;
+            max-height: 155px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+            animation: floatDragon 3.5s ease-in-out infinite;
+        }
+
+        .dragon-fallback {
+            font-size: 96px;
+            position: relative;
+            z-index: 2;
+            animation: floatDragon 3.5s ease-in-out infinite;
+        }
+
+        @keyframes floatDragon {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .stage-badge {
+            display: inline-block;
+            background: rgba(251, 191, 36, 0.18);
+            color: var(--accent-gold);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 3px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stage-name {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .next-evo {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        /* Прогресс-бары */
+        .stat-row {
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        .fill-str { background: linear-gradient(90deg, #f97316, #ef4444); }
+        .fill-int { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+
+        .energy-bar {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            color: #fde68a;
+            font-weight: 600;
+        }
+
+        /* Сетка кнопок */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            padding: 13px 12px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.12s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: none;
+            color: #0f172a;
+            font-size: 15px;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+        }
+
+        /* Модальные окна */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 18px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .input-box {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .type-opt {
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(15, 23, 42, 0.6);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .type-opt.selected {
+            border-color: var(--accent-gold);
+            background: rgba(251, 191, 36, 0.2);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Карточки магазина */
+        .shop-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin: 12px 0 8px;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .shop-item {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .shop-item.active-item {
+            border-color: #10b981;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .shop-preview {
+            height: 54px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .shop-name {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .shop-price {
+            font-size: 12px;
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        /* Змейка */
+        #snake-canvas {
+            background: #090d16;
+            border: 2px solid rgba(251, 191, 36, 0.4);
+            border-radius: 16px;
+            display: block;
+            margin: 0 auto 10px;
+            touch-action: none;
+        }
+
+        .snake-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 12px;
+        }
+
+        .diary-item {
+            background: rgba(15, 23, 42, 0.65);
+            border-left: 3px solid var(--accent-gold);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div id="scenery-layer">
+    <div class="aurora-glow" id="aurora-effect"></div>
+    <svg class="landscape-silhouettes" id="landscape-svg" viewBox="0 0 400 180" preserveAspectRatio="none">
+        <!-- Горы и сопки на заднем плане -->
+        <path id="mountains-path" d="M0,180 L0,115 Q55,70 110,110 T230,95 T340,115 L400,90 L400,180 Z" fill="rgba(15, 23, 42, 0.55)"/>
+        <!-- Силуэты тайги / ёлок -->
+        <path id="trees-path" d="M0,180 L0,145 L15,120 L30,145 L45,112 L60,145 L80,125 L95,148 L120,115 L140,148 L165,122 L185,150 L215,118 L235,148 L260,125 L285,150 L310,115 L335,148 L360,122 L380,148 L400,130 L400,180 Z" fill="rgba(2, 6, 23, 0.85)"/>
+    </svg>
+</div>
+
+<canvas id="particles-canvas"></canvas>
+
+<div id="toast" class="toast"></div>
+
+<div class="app-container">
+    <!-- Верхняя панель -->
+    <div class="top-bar">
+        <div class="title-group">Көмүс Дракон 🐉</div>
+        <div class="stats-badges">
+            <div class="badge" title="Ударные дни">🔥 <span id="streak-val">1</span></div>
+            <div class="badge" title="Монеты">🪙 <span id="coins-val">30</span></div>
+            <button class="icon-btn" onclick="claimGift()" title="Күннээҕи бэлэх">🎁</button>
+            <button class="icon-btn" onclick="openModal('diary-modal')" title="Кыайыылар дневниктэрэ">📖</button>
+        </div>
+    </div>
+
+    <!-- Карточка дракона -->
+    <div class="hero-card">
+        <div class="speech-bubble" id="dragon-speech">Дорообо! Мин эн Көмүс Драконуҥ буолабын!</div>
+
+        <div class="dragon-stage-wrap">
+            <div class="dragon-aura" id="dragon-aura"></div>
+            <img id="dragon-img" class="dragon-img" src="./stage1_egg.png" alt="Көмүс Дракон"
+                 onerror="this.style.display='none'; document.getElementById('dragon-fallback').style.display='block';">
+            <div id="dragon-fallback" class="dragon-fallback" style="display:none;">🥚</div>
+        </div>
+
+        <div class="stage-badge" id="stage-num">1-кы түһүмэх</div>
+        <div class="stage-name" id="stage-name">Көмүс сымыыт</div>
+        <div class="next-evo" id="next-evo-text">Төрүүрүгэр хаалла: 100 уопут</div>
+
+        <div class="stat-row">
+            <div class="stat-header">
+                <span>💪 Күүс (Эт-хаан уонна Энергия)</span>
+                <span><span id="str-val">0</span> / 250</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill fill-str" id="str-bar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="stat-row">
+            <div class="stat-header">
+                <span>🧠 Өй (Сайдыы уонна Блог)</span>
+                <span><span id="int-val">0</span> / 250</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill fill-int" id="int-bar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="energy-bar">
+            ⚡ Бүгүҥҥү энергия: <span id="energy-val">0</span> / 80
+        </div>
+    </div>
+
+    <!-- Кнопки действий -->
+    <div class="actions-grid">
+        <button class="action-btn btn-primary" onclick="sendReportToBot()">
+            💬 Тириэньэргэ суруй (+10 баал) 📤
+        </button>
+        <button class="action-btn" onclick="openModal('goal-modal')">
+            ➕ Бэйэм сыалым (<span id="goals-left">2</span>/2)
+        </button>
+        <button class="action-btn" onclick="openModal('tasks-modal')">
+            🎯 Күннээҕи сорудах
+        </button>
+        <button class="action-btn" onclick="openSnakeGame()">
+            🐉 Дракон көтүүтэ
+        </button>
+        <button class="action-btn" onclick="openShop()">
+            🛍 Көстүүлэр уонна Эффект
+        </button>
+    </div>
+</div>
+
+<!-- Модалка: Своя цель -->
+<div id="goal-modal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span>➕ Бэйэм тус сыалым (+15 баал)</span>
+            <button class="close-btn" onclick="closeModal('goal-modal')">✕</button>
+        </div>
+        <p style="font-size:13px; color:#cbd5e1; margin-bottom:10px;">
+            Бүгүн ситиспит тус дьыалаҕын суруй (күҥҥэ муҥутаан 2 төгүл):
+        </p>
+        <input type="text" id="goal-input" class="input-box" placeholder="Холобур: 5 км сүүрдүм эбэтэр саҥа пост суруйдум">
+        <div class="type-selector">
+            <div class="type-opt selected" id="opt-str" onclick="selectGoalType('str')">💪 Күүс (+15)</div>
+            <div class="type-opt" id="opt-int" onclick="selectGoalType('int')">🧠 Өй (+15)</div>
+        </div>
+        <button class="submit-btn" onclick="completeCustomGoal()">✅ Ситистим! (+15 баал, +15 🪙)</button>
+    </div>
+</div>
+
+<!-- Модалка: Ежедневные задания -->
+<div id="tasks-modal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span>🎯 Күннээҕи сорудахтар</span>
+            <button class="close-btn" onclick="closeModal('tasks-modal')">✕</button>
+        </div>
+        <p style="font-size:14px; color:#e2e8f0; line-height:1.5; margin-bottom:14px;">
+            Сорудаҕы толор уонна ИИ-тириэньэргэ суруйан баалла ыл!
+        </p>
+        <div class="diary-item">💪 <b>Эт-хаан:</b> 15 мүнүүтэ сэрээккэ эбэтэр 5000 хардыы</div>
+        <div class="diary-item">🧠 <b>Өй уонна Блог:</b> 1 саҥа идея суруй эбэтэр 10 сирэй кинигэ аах</div>
+        <button class="submit-btn" style="margin-top:8px;" onclick="closeModal('tasks-modal'); sendReportToBot();">
+            💬 Тириэньэргэ отчуоттаа
+        </button>
+    </div>
+</div>
+
+<!-- Модалка: Магазин локаций и эффектов (Снег / Светлячки) -->
+<div id="shop-modal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span>🛍 Көстүүлэр уонна Эффект</span>
+            <button class="close-btn" onclick="closeModal('shop-modal')">✕</button>
+        </div>
+
+        <div class="shop-section-title">✨ Айылҕа эффектара (Босхо / Тута уларыйар)</div>
+        <div class="shop-grid" id="effects-list"></div>
+
+        <div class="shop-section-title">🌄 Айылҕа көстүүлэрэ (Локациялар)</div>
+        <div class="shop-grid" id="themes-list"></div>
+    </div>
+</div>
+
+<!-- Модалка: Дневник побед -->
+<div id="diary-modal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span>📖 Кыайыылар дневниктэрэ</span>
+            <button class="close-btn" onclick="closeModal('diary-modal')">✕</button>
+        </div>
+        <div id="diary-list"></div>
+    </div>
+</div>
+
+<!-- Модалка: Мини-игра Змейка -->
+<div id="snake-modal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span>🐉 Дракон көтүүтэ</span>
+            <button class="close-btn" onclick="closeSnakeGame()">✕</button>
+        </div>
+        <div class="snake-stats">
+            <span>Оонньууга: <b id="snake-coins">0</b> 🪙</span>
+            <span>Бүгүн уопут: <b id="snake-xp-today">0</b> / 20</span>
+        </div>
+        <canvas id="snake-canvas" width="320" height="320"></canvas>
+        <p style="text-align:center; font-size:13px; color:#94a3b8;">
+            Тарбаххынан экран устун тардан салай (свайп) 👆
+        </p>
+    </div>
+</div>
+
+<script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+        tg.expand();
+        tg.ready();
+    }
+
+    // Стадии эволюции с оригинальными путями файлов из 1-й версии
+    const STAGES = [
+        { minXp: 0,   num: "1-кы түһүмэх", name: "Көмүс сымыыт", img: "./stage1_egg.png", fallback: "🥚", next: 100 },
+        { minXp: 100, num: "2-с түһүмэх",  name: "Кырачаан дракон", img: "./stage2_baby.png", fallback: "🐣", next: 200 },
+        { minXp: 200, num: "3-с түһүмэх",  name: "Эдэр кынаттаах", img: "./stage3_teen.png", fallback: "🐉", next: 300 },
+        { minXp: 300, num: "4-с түһүмэх",  name: "Уот тыыннаах", img: "./stage4_fire.png", fallback: "🔥", next: 400 },
+        { minXp: 400, num: "5-с түһүмэх",  name: "Халлаан баһылыга", img: "./stage5_sky.png", fallback: "⚡", next: 500 },
+        { minXp: 500, num: "6-с түһүмэх",  name: "Улуу Көмүс Дракон", img: "./stage6_legend.png", fallback: "👑", next: 500 }
+    ];
+
+    // Богатые атмосферные локации с разными пейзажами и подсветкой
+    const THEMES = [
+        {
+            id: "night_taiga",
+            name: "Түүҥҥү тайҕа",
+            icon: "🌲",
+            price: 0,
+            bg: "radial-gradient(circle at 50% 18%, #1e3a5f 0%, #0f172a 58%, #020617 100%)",
+            aurora: false,
+            mountainColor: "rgba(15, 23, 42, 0.7)",
+            treeColor: "rgba(2, 6, 23, 0.92)",
+            aura: "rgba(251, 191, 36, 0.35)"
+        },
+        {
+            id: "aurora",
+            name: "Дьүкээбил уота",
+            icon: "🌌",
+            price: 30,
+            bg: "linear-gradient(180deg, #064e3b 0%, #1e1b4b 48%, #090d16 100%)",
+            aurora: true,
+            mountainColor: "rgba(17, 24, 39, 0.65)",
+            treeColor: "rgba(3, 7, 18, 0.92)",
+            aura: "rgba(52, 211, 153, 0.45)"
+        },
+        {
+            id: "sunset_lena",
+            name: "Өлүөнэ саһарҕата",
+            icon: "🌅",
+            price: 50,
+            bg: "linear-gradient(180deg, #7c2d12 0%, #9a3412 32%, #31102f 72%, #0f0718 100%)",
+            aurora: false,
+            mountainColor: "rgba(67, 20, 7, 0.65)",
+            treeColor: "rgba(24, 6, 18, 0.92)",
+            aura: "rgba(251, 146, 60, 0.5)"
+        },
+        {
+            id: "winter_chyskhaan",
+            name: "Чысхаан тымныыта",
+            icon: "❄️",
+            price: 70,
+            bg: "linear-gradient(180deg, #0369a1 0%, #1e3a8a 45%, #0f172a 100%)",
+            aurora: false,
+            mountainColor: "rgba(186, 230, 253, 0.25)",
+            treeColor: "rgba(12, 74, 110, 0.75)",
+            aura: "rgba(125, 211, 252, 0.5)"
+        }
+    ];
+
+    // Погодные и световые эффекты поверх экрана
+    const EFFECTS = [
+        { id: "fireflies", name: "Көмүс уотуктар (Светлячки)", icon: "✨" },
+        { id: "snow",      name: "Хаар кыырпахтара (Снег)", icon: "❄️" },
+        { id: "sparks",    name: "Уот кыымнара (Искры)", icon: "🔥" },
+        { id: "none",      name: "Эффект суох", icon: "🚫" }
+    ];
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    let state = JSON.parse(localStorage.getItem("komus_dragon_v1_clean") || "null") || {
+        str: 0,
+        int: 0,
+        coins: 30,
+        streak: 1,
+        lastDate: todayStr,
+        energyToday: 0,
+        goalsToday: 0,
+        snakeXpToday: 0,
+        giftClaimed: false,
+        theme: "night_taiga",
+        ownedThemes: ["night_taiga"],
+        effect: "fireflies",
+        diary: [
+            { date: todayStr, text: "Көмүс Дракон оонньууну саҕалаатым!" }
+        ]
+    };
+
+    if (state.lastDate !== todayStr) {
+        state.lastDate = todayStr;
+        state.energyToday = 0;
+        state.goalsToday = 0;
+        state.snakeXpToday = 0;
+        state.giftClaimed = false;
+        state.streak += 1;
+    }
+
+    function saveState() {
+        localStorage.setItem("komus_dragon_v1_clean", JSON.stringify(state));
+        updateUI();
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function applyThemeAndEffects() {
+        const theme = THEMES.find(t => t.id === state.theme) || THEMES[0];
+        document.body.style.background = theme.bg;
+        document.getElementById("aurora-effect").style.display = theme.aurora ? "block" : "none";
+        document.getElementById("mountains-path").setAttribute("fill", theme.mountainColor);
+        document.getElementById("trees-path").setAttribute("fill", theme.treeColor);
+        document.getElementById("dragon-aura").style.background =
+            `radial-gradient(circle, ${theme.aura} 0%, transparent 70%)`;
+    }
+
+    function updateUI() {
+        const totalXp = state.str + state.int;
+        let currentStage = STAGES[0];
+        for (let s of STAGES) {
+            if (totalXp >= s.minXp) currentStage = s;
+        }
+
+        document.getElementById("streak-val").textContent = state.streak;
+        document.getElementById("coins-val").textContent = state.coins;
+        document.getElementById("stage-num").textContent = currentStage.num;
+        document.getElementById("stage-name").textContent = currentStage.name;
+
+        const imgEl = document.getElementById("dragon-img");
+        const fbEl = document.getElementById("dragon-fallback");
+        fbEl.textContent = currentStage.fallback;
+        if (imgEl.getAttribute("src") !== currentStage.img) {
+            imgEl.style.display = "block";
+            fbEl.style.display = "none";
+            imgEl.src = currentStage.img;
+        }
+
+        const leftXp = Math.max(0, currentStage.next - totalXp);
+        document.getElementById("next-evo-text").textContent =
+            totalXp >= 500 ? "Муҥутуур таһымҥа тиийдиҥ! 👑" : `Төрүүрүгэр / сайдарыгар хаалла: ${leftXp} уопут`;
+
+        document.getElementById("str-val").textContent = state.str;
+        document.getElementById("int-val").textContent = state.int;
+        document.getElementById("str-bar").style.width = Math.min(100, (state.str / 250) * 100) + "%";
+        document.getElementById("int-bar").style.width = Math.min(100, (state.int / 250) * 100) + "%";
+        document.getElementById("energy-val").textContent = state.energyToday;
+        document.getElementById("goals-left").textContent = Math.max(0, 2 - state.goalsToday);
+
+        applyThemeAndEffects();
+    }
+
+    // Отправка данных обратно в текущего Telegram-бота (без сторонних ссылок!)
+    function sendReportToBot() {
+        if (state.energyToday < 80) {
+            state.str = Math.min(250, state.str + 5);
+            state.int = Math.min(250, state.int + 5);
+            state.energyToday = Math.min(80, state.energyToday + 10);
+            state.coins += 10;
+            state.diary.unshift({ date: todayStr, text: "Тириэньэргэ отчуот ыыттым (+10 баал)" });
+            saveState();
+            showToast("+10 баал уонна +10 🪙 эбилиннэ!");
+        } else {
+            showToast("Бүгүҥҥү 80 энергия лимитэ туолла!");
+        }
+
+        if (tg && tg.sendData) {
+            try {
+                tg.sendData(JSON.stringify({
+                    action: "report_progress",
+                    str: state.str,
+                    int: state.int,
+                    coins: state.coins
+                }));
+            } catch (e) {}
+        }
+    }
+
+    let selectedGoalType = "str";
+    function selectGoalType(type) {
+        selectedGoalType = type;
+        document.getElementById("opt-str").classList.toggle("selected", type === "str");
+        document.getElementById("opt-int").classList.toggle("selected", type === "int");
+    }
+
+    function completeCustomGoal() {
+        const input = document.getElementById("goal-input");
+        const text = input.value.trim();
+        if (!text) {
+            showToast("Сыалгын суруй!");
+            return;
+        }
+        if (state.goalsToday >= 2) {
+            showToast("Бүгүн 2 сыалы номнуо толордуҥ!");
+            return;
+        }
+
+        if (selectedGoalType === "str") {
+            state.str = Math.min(250, state.str + 15);
+        } else {
+            state.int = Math.min(250, state.int + 15);
+        }
+        state.goalsToday += 1;
+        state.coins += 15;
+        state.diary.unshift({ date: todayStr, text: `${selectedGoalType === 'str' ? '💪' : '🧠'} ${text} (+15 баал)` });
+        input.value = "";
+        saveState();
+        closeModal("goal-modal");
+        showToast("✅ Ситистиҥ! +15 баал, +15 🪙");
+    }
+
+    function claimGift() {
+        if (state.giftClaimed) {
+            showToast("Бүгүҥҥү бэлэҕи ылбытыҥ 🎁");
+            return;
+        }
+        state.giftClaimed = true;
+        state.coins += 20;
+        saveState();
+        showToast("🎁 Күннээҕи бэлэх: +20 🪙!");
+    }
+
+    function openModal(id) {
+        if (id === "diary-modal") {
+            const list = document.getElementById("diary-list");
+            list.innerHTML = state.diary.map(item =>
+                `<div class="diary-item"><div style="font-size:11px;color:#94a3b8;">${item.date}</div><div>${item.text}</div></div>`
+            ).join("");
+        }
+        document.getElementById(id).classList.add("active");
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove("active");
+    }
+
+    function openShop() {
+        const effContainer = document.getElementById("effects-list");
+        effContainer.innerHTML = EFFECTS.map(eff => `
+            <div class="shop-item ${state.effect === eff.id ? 'active-item' : ''}" onclick="selectEffect('${eff.id}')">
+                <div class="shop-preview" style="background:rgba(255,255,255,0.06)">${eff.icon}</div>
+                <div class="shop-name">${eff.name}</div>
+                <div class="shop-price">${state.effect === eff.id ? '✅ Холбонон турар' : 'Холбоо'}</div>
+            </div>
+        `).join("");
+
+        const thContainer = document.getElementById("themes-list");
+        thContainer.innerHTML = THEMES.map(th => {
+            const owned = state.ownedThemes.includes(th.id);
+            const active = state.theme === th.id;
+            return `
+                <div class="shop-item ${active ? 'active-item' : ''}" onclick="buyOrSelectTheme('${th.id}')">
+                    <div class="shop-preview" style="background:${th.bg}">${th.icon}</div>
+                    <div class="shop-name">${th.name}</div>
+                    <div class="shop-price">${active ? '✅ Турар' : (owned ? 'Туруор' : th.price + ' 🪙')}</div>
+                </div>
+            `;
+        }).join("");
+
+        openModal("shop-modal");
+    }
+
+    function selectEffect(effId) {
+        state.effect = effId;
+        initParticles();
+        saveState();
+        openShop();
+    }
+
+    function buyOrSelectTheme(themeId) {
+        const th = THEMES.find(t => t.id === themeId);
+        if (!th) return;
+        if (state.ownedThemes.includes(themeId)) {
+            state.theme = themeId;
+            saveState();
+            openShop();
+            showToast(`Көстүү уларыйда: ${th.name}`);
+        } else if (state.coins >= th.price) {
+            state.coins -= th.price;
+            state.ownedThemes.push(themeId);
+            state.theme = themeId;
+            saveState();
+            openShop();
+            showToast(`Саҥа көстүү атыылаһылынна: ${th.name}!`);
+        } else {
+            showToast("Манньыатыҥ тиийбэт 🪙");
+        }
+    }
+
+    // Система частиц: Светлячки (уотуктар), Снег (хаар) и Искры (кыымнар)
+    const pCanvas = document.getElementById("particles-canvas");
+    const pCtx = pCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeParticles() {
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeParticles);
+    resizeParticles();
+
+    function initParticles() {
+        particles = [];
+        if (state.effect === "none") return;
+        const count = state.effect === "snow" ? 55 : 32;
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random() * pCanvas.width,
+                y: Math.random() * pCanvas.height,
+                r: state.effect === "snow" ? (Math.random() * 2.5 + 1.5) : (Math.random() * 2.8 + 1.5),
+                vx: (Math.random() - 0.5) * 0.7,
+                vy: state.effect === "snow" ? (Math.random() * 1.1 + 0.5) :
+                    (state.effect === "sparks" ? -(Math.random() * 1.2 + 0.4) : (Math.random() - 0.5) * 0.6),
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+    }
+
+    function animateParticles() {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        if (state.effect !== "none") {
+            for (let p of particles) {
+                p.phase += 0.04;
+                if (state.effect === "fireflies") {
+                    p.x += p.vx + Math.sin(p.phase) * 0.35;
+                    p.y += p.vy + Math.cos(p.phase) * 0.35;
+                    if (p.x < 0) p.x = pCanvas.width;
+                    if (p.x > pCanvas.width) p.x = 0;
+                    if (p.y < 0) p.y = pCanvas.height;
+                    if (p.y > pCanvas.height) p.y = 0;
+
+                    const alpha = 0.35 + 0.65 * Math.abs(Math.sin(p.phase));
+                    pCtx.beginPath();
+                    pCtx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
+                    pCtx.fillStyle = `rgba(250, 204, 21, ${alpha * 0.25})`;
+                    pCtx.fill();
+
+                    pCtx.beginPath();
+                    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    pCtx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+                    pCtx.fill();
+                } else if (state.effect === "snow") {
+                    p.x += p.vx + Math.sin(p.phase * 0.5) * 0.3;
+                    p.y += p.vy;
+                    if (p.y > pCanvas.height) { p.y = -5; p.x = Math.random() * pCanvas.width; }
+                    pCtx.beginPath();
+                    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    pCtx.fillStyle = "rgba(255, 255, 255, 0.8)";
+                    pCtx.fill();
+                } else if (state.effect === "sparks") {
+                    p.x += p.vx + Math.sin(p.phase) * 0.4;
+                    p.y += p.vy;
+                    if (p.y < -5) { p.y = pCanvas.height + 5; p.x = Math.random() * pCanvas.width; }
+                    const alpha = 0.4 + 0.6 * Math.abs(Math.sin(p.phase));
+                    pCtx.beginPath();
+                    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    pCtx.fillStyle = `rgba(249, 115, 22, ${alpha})`;
+                    pCtx.fill();
+                }
+            }
+        }
+        requestAnimationFrame(animateParticles);
+    }
+
+    // Плавная игра-змейка «Дракон көтүүтэ» со свайпами
+    const sCanvas = document.getElementById("snake-canvas");
+    const sCtx = sCanvas.getContext("2d");
+    const grid = 20;
+    const tileCount = 16;
+    let snake = [];
+    let dx = 1, dy = 0, nextDx = 1, nextDy = 0;
+    let food = { x: 10, y: 10 };
+    let snakeLoop = null;
+    let sessionCoins = 0;
+
+    function openSnakeGame() {
+        document.getElementById("snake-xp-today").textContent = state.snakeXpToday;
+        sessionCoins = 0;
+        document.getElementById("snake-coins").textContent = "0";
+        snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }];
+        dx = 1; dy = 0; nextDx = 1; nextDy = 0;
+        placeFood();
+        openModal("snake-modal");
+        if (snakeLoop) clearInterval(snakeLoop);
+        // Комфортная, небыстрая скорость (185 мс на шаг)
+        snakeLoop = setInterval(gameStep, 185);
+    }
+
+    function closeSnakeGame() {
+        if (snakeLoop) clearInterval(snakeLoop);
+        snakeLoop = null;
+        closeModal("snake-modal");
+    }
+
+    function placeFood() {
+        food = {
+            x: Math.floor(Math.random() * tileCount),
+            y: Math.floor(Math.random() * tileCount)
+        };
+    }
+
+    function gameStep() {
+        dx = nextDx;
+        dy = nextDy;
+        const head = {
+            x: (snake[0].x + dx + tileCount) % tileCount,
+            y: (snake[0].y + dy + tileCount) % tileCount
+        };
+
+        if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+            snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }];
+            dx = 1; dy = 0; nextDx = 1; nextDy = 0;
+            showToast("Саҥаттан саҕаланна 🐉");
+            return;
+        }
+
+        snake.unshift(head);
+
+        if (head.x === food.x && head.y === food.y) {
+            sessionCoins += 2;
+            state.coins += 2;
+            document.getElementById("snake-coins").textContent = sessionCoins;
+            if (state.snakeXpToday < 20) {
+                state.snakeXpToday += 2;
+                state.str = Math.min(250, state.str + 1);
+                state.int = Math.min(250, state.int + 1);
+                document.getElementById("snake-xp-today").textContent = state.snakeXpToday;
+            }
+            saveState();
+            placeFood();
+        } else {
+            snake.pop();
+        }
+
+        drawSnake();
+    }
+
+    function drawSnake() {
+        sCtx.fillStyle = "#090d16";
+        sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+
+        // Сетка
+        sCtx.strokeStyle = "rgba(255,255,255,0.04)";
+        for (let i = 0; i <= tileCount; i++) {
+            sCtx.beginPath(); sCtx.moveTo(i * grid, 0); sCtx.lineTo(i * grid, 320); sCtx.stroke();
+            sCtx.beginPath(); sCtx.moveTo(0, i * grid); sCtx.lineTo(320, i * grid); sCtx.stroke();
+        }
+
+        // Монетка / огонёк
+        sCtx.fillStyle = "#fbbf24";
+        sCtx.beginPath();
+        sCtx.arc(food.x * grid + grid / 2, food.y * grid + grid / 2, 7, 0, Math.PI * 2);
+        sCtx.fill();
+
+        // Дракон
+        snake.forEach((seg, idx) => {
+            sCtx.fillStyle = idx === 0 ? "#10b981" : "#34d399";
+            sCtx.beginPath();
+            sCtx.roundRect(seg.x * grid + 2, seg.y * grid + 2, grid - 4, grid - 4, 6);
+            sCtx.fill();
+        });
+    }
+
+    // Управление свайпами
+    let touchStartX = 0, touchStartY = 0;
+    sCanvas.addEventListener("touchstart", e => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    sCanvas.addEventListener("touchend", e => {
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        const diffY = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(diffX) < 15 && Math.abs(diffY) < 15) return;
+
+        if (Math.abs(diffX) > Math.abs(diffY)) {
+            if (diffX > 0 && dx !== -1) { nextDx = 1; nextDy = 0; }
+            else if (diffX < 0 && dx !== 1) { nextDx = -1; nextDy = 0; }
+        } else {
+            if (diffY > 0 && dy !== -1) { nextDx = 0; nextDy = 1; }
+            else if (diffY < 0 && dy !== 1) { nextDx = 0; nextDy = -1; }
+        }
+    }, { passive: true });
+
+    document.addEventListener("keydown", e => {
+        if (!snakeLoop) return;
+        if (e.key === "ArrowUp" && dy !== 1) { nextDx = 0; nextDy = -1; }
+        if (e.key === "ArrowDown" && dy !== -1) { nextDx = 0; nextDy = 1; }
+        if (e.key === "ArrowLeft" && dx !== 1) { nextDx = -1; nextDy = 0; }
+        if (e.key === "ArrowRight" && dx !== -1) { nextDx = 1; nextDy = 0; }
+    });
+
+    initParticles();
+    animateParticles();
+    updateUI();
+</script>
+</body>
+</html>
